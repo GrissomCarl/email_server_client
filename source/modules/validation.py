@@ -9,11 +9,9 @@
 #	Description: Collection of regex validation functions
 #
 #
+
 import logging
-
 import re
-
-
 
 def validate_email_address(email_address: str, SERVER_NAME) -> bool:
     """Validates an email address of the format 

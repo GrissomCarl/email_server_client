@@ -26,7 +26,6 @@ ERROR_503 = '503 Out of Sequence Commands: HELO->MAIL->RCPT(repeatable)->DATA: '
 
 GREETING = '220 447.edu SSMTP'
 
-DATA_355 = '355 Continue'
 QUIT_221 = '221 ' + SERVER_NAME + ' closing connection...'
 
 INVALID_EMAIL_ADDRESS = 'Invalid email address provided. '
