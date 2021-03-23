@@ -147,28 +147,6 @@ def simple_smtp(connection_socket, address):
             smtp_request = get_smtp_request(client_request)
             current_state = get_state(previous_state, smtp_request)
 
-            # if request.get('command') == HELP:
-                # if ('HELO' == smtp_request.get('message').upper()):
-                #     response = HELP_HELO
-                # elif ('MAIL' == smtp_request.get('message').upper()):
-                #     response = HELP_MAIL
-                # elif ('RCPT' == smtp_request.get('message').upper()):
-                #     response = HELP_RCPT
-                # elif ('DATA' == smtp_request.get('message').upper()):
-                #     response = HELP_DATA
-                # elif ('RSET' == smtp_request.get('message').upper()):
-                #     response = HELP_RSET
-                # elif ('QUIT' == smtp_request.get('message').upper()):
-                #     response = HELP_QUIT
-                # else:
-                #     response = HELP_TEXT
-            # else not introduced
-                # make introduction
-            
-            # else if not authenticated
-                # authenticate user
-            
-            # else if introduced and authenticated
 
             if (0 == current_state):
                 response = ERROR_503 + ' Polite people introduce themselves first.'
@@ -237,38 +215,14 @@ def simple_smtp(connection_socket, address):
                 Mail_message = ''
                 response = '250 RESET Complete.'
             elif (9 == current_state):
-                logging.debug(f'Invalid syntax in client request')
-                response = ERROR_501
-                if ('HELO' == smtp_request.get('command')):
-                    response += HELO_SYNTAX
-                elif ('MAIL FROM' == smtp_request.get('command')):
-                    response += MAIL_SYNTAX
-                elif ('RCPT TO' == smtp_request.get('command')):
-                    response += RCPT_SYNTAX
-                elif ('DATA' == smtp_request.get('command')):
-                    response += DATA_SYNTAX
-                else:
-                    response = ERROR_500
+                response = syntax_error_response(smtp_request.get('command'))
                 # invalid syntax does not change previous state to current
             elif (10 == current_state):
                 response = (ERROR_501 +
                             INVALID_EMAIL_ADDRESS +
                             smtp_request.get('message'))
             elif (11 == current_state):
-                if ('HELO' == smtp_request.get('message').upper()):
-                    response = HELP_HELO
-                elif ('MAIL' == smtp_request.get('message').upper()):
-                    response = HELP_MAIL
-                elif ('RCPT' == smtp_request.get('message').upper()):
-                    response = HELP_RCPT
-                elif ('DATA' == smtp_request.get('message').upper()):
-                    response = HELP_DATA
-                elif ('RSET' == smtp_request.get('message').upper()):
-                    response = HELP_RSET
-                elif ('QUIT' == smtp_request.get('message').upper()):
-                    response = HELP_QUIT
-                else:
-                    response = HELP_TEXT
+                response = help_response(smtp_request.get('message'))
             else:
                 logging.critical(f'Unknow response')
                 response = I_DONT_KNOW
@@ -298,6 +252,40 @@ def simple_smtp(connection_socket, address):
         logging.info(
             f"Closing connection from {address[0]} on port {address[1]}")
         connection_socket.close()
+
+def syntax_error_response(requested_command):
+    logging.debug(f'Invalid syntax in client request')
+    response = ERROR_501
+    if ('HELO' == requested_command):
+        response += HELO_SYNTAX
+    elif ('MAIL FROM' == requested_command):
+        response += MAIL_SYNTAX
+    elif ('RCPT TO' == requested_command):
+        response += RCPT_SYNTAX
+    elif ('DATA' == requested_command):
+        response += DATA_SYNTAX
+    else:
+        response = ERROR_500
+
+    return response
+
+def help_response(help_request_message):
+    if ('HELO' == help_request_message.upper()):
+        help_response = HELP_HELO
+    elif ('MAIL' == help_request_message.upper()):
+        help_response = HELP_MAIL
+    elif ('RCPT' == help_request_message.upper()):
+        help_response = HELP_RCPT
+    elif ('DATA' == help_request_message.upper()):
+        help_response = HELP_DATA
+    elif ('RSET' == help_request_message.upper()):
+        help_response = HELP_RSET
+    elif ('QUIT' == help_request_message.upper()):
+        help_response = HELP_QUIT
+    else:
+        help_response = HELP_TEXT
+
+    return help_response    
 
 
 
